@@ -11,21 +11,21 @@ AK980 MAX** and other supported Ajazz keyboards. It wraps the original WebHID UI
 into a native Windows app built with **Electron**, enabling local customization
 without an internet connection.
 
-This is the **`main`** (production) branch — the proven wrapper. It **no longer
-scrapes the vendor site at build time**: the UI snapshot is produced by the
-[`artifact`](#repository-branches) pipeline and consumed here as a pinned
-release.
+This is **`ajazz-driver-electron`** (production) — the proven wrapper. It **no
+longer scrapes the vendor site at build time**: the UI snapshot is produced by
+the [`ajazz-driver-artifact`](#related-repositories) pipeline and consumed here
+as a pinned release.
 
-## Repository branches
+## Related repositories
 
-| Branch | Purpose |
-|--------|---------|
-| **`main`** | Production Electron wrapper. Builds from a pinned UI snapshot (`artifact.lock`); no scraping. |
-| **`artifact`** | Upstream tracker: scrapes the vendor site (push + every 3 days), diffs by per-file checksum, publishes a snapshot release, opens an issue and a PR bumping `artifact.lock` here. |
-| **`reverse`** | Our reverse-engineered HID driver (typed protocol layer + model table). |
-| **`dev-tauri`** | Standalone Tauri (Rust + hidapi) + Vue 3 driver, pinned to a `reverse` commit. |
+| Repo | Purpose |
+|------|---------|
+| **`ajazz-driver-electron`** | (this) Production Electron wrapper. Builds from a pinned UI snapshot (`artifact.lock`); no scraping. |
+| **`ajazz-driver-artifact`** | Upstream tracker: scrapes the vendor site (every 3 days + manual), diffs by per-file checksum, publishes a snapshot release, opens a PR here bumping `artifact.lock`. |
+| **`ajazz-driver-reverse`** | Reverse-engineered HID driver (typed protocol layer + model table). |
+| **`ajazz-tauri`** | Standalone Tauri (Rust + hidapi) + Vue 3 driver, pinned to an `ajazz-driver-reverse` commit. |
 
-## How the snapshot reaches `main`
+## How the snapshot reaches this repo
 
 `artifact.lock` pins the exact UI snapshot release this branch builds against:
 
@@ -33,9 +33,10 @@ release.
 { "release_tag": "artifact-YYMMDD-HHMM", "manifest_hash": "…" }
 ```
 
-The `artifact` pipeline opens an auto-PR bumping this file when upstream changes;
-merging it triggers a rebuild against that exact snapshot. An empty `release_tag`
-makes CI fall back to the latest `artifact-*` release.
+The `ajazz-driver-artifact` pipeline opens an auto-PR here bumping this file when
+upstream changes; merging it triggers a rebuild against that exact snapshot. An
+empty `release_tag` makes CI fall back to the latest `artifact-*` release in that
+repo.
 
 ## 🌟 Key features
 - **100% offline**: all JS, translations, and keyboard images are served from local relative paths.
@@ -48,18 +49,18 @@ makes CI fall back to the latest `artifact-*` release.
 AK980 (`MAX`/`PRO`/`PRO 2.4G`/`V2 PRO`), AK820 (`AK820`/`AK820MAX`/`AK820 MAX
 Lightles`/`820PRO`), AK680 (`MAX`/`V2`), `AK870MC`, `ALUX75 PRO`, `AK029`,
 `AK039`, `MJ84+`, `QS87`, `CSOL Keyboard`. The full set tracks the model table
-in the `reverse` branch (`models.json`, 42 entries).
+in `ajazz-driver-reverse` (`models.json`, 42 entries).
 
 ## 🤖 CI/CD (GitHub Actions)
-1. **Triggers**: every push to `main` (including merged `artifact.lock` bumps) and manual **Run workflow**. The periodic upstream check lives in the `artifact` branch, not here.
+1. **Triggers**: every push to `main` (including merged `artifact.lock` bumps), `pull_request` (verifies bump PRs), and manual **Run workflow**. The periodic upstream check lives in `ajazz-driver-artifact`, not here.
 2. **Build**: resolves the pinned snapshot → downloads that release → unpacks `app/` → `electron-packager`.
 3. **Result**: a ZIP with `AJAZZ Local Driver.exe`, attached to a release tagged `YYMMDD-HHMM`.
 
 ## 🚀 Run locally
 
 Requires **Node.js 18+**. Provide the UI snapshot at `./app` (download a
-`ajazz-ui-*.zip` from an `artifact-*` release and unzip into `app/`, or run the
-`artifact` branch's `build_offline.py`). Then:
+`ajazz-ui-*.zip` from an `artifact-*` release in `ajazz-driver-artifact` and
+unzip into `app/`, or run that repo's `build_offline.py`). Then:
 
 ```bash
 npm install
@@ -81,20 +82,21 @@ npm run build          # package standalone .exe into dist/
 других поддерживаемых клавиатур Ajazz. Оборачивает оригинальный WebHID-интерфейс
 в нативное Windows-приложение на **Electron** — настройка без интернета.
 
-Это ветка **`main`** (прод) — проверенная обёртка. Она **больше не парсит сайт
-производителя при сборке**: UI-снапшот готовит пайплайн ветки
-[`artifact`](#ветки-репозитория), а сюда он попадает как запиненный релиз.
+Это **`ajazz-driver-electron`** (прод) — проверенная обёртка. Она **больше не
+парсит сайт производителя при сборке**: UI-снапшот готовит пайплайн
+[`ajazz-driver-artifact`](#связанные-репозитории), а сюда он попадает как
+запиненный релиз.
 
-## Ветки репозитория
+## Связанные репозитории
 
-| Ветка | Назначение |
-|-------|------------|
-| **`main`** | Прод Electron-обёртка. Собирается из запиненного снапшота (`artifact.lock`), без скрейпа. |
-| **`artifact`** | Трекер апстрима: скрейпит сайт (push + раз в 3 дня), сравнивает по пофайловым суммам, публикует релиз-снапшот, заводит issue и PR с бампом `artifact.lock`. |
-| **`reverse`** | Наш реверс-инжиниринг HID-драйвера (типизированный протокол + таблица моделей). |
-| **`dev-tauri`** | Автономный драйвер на Tauri (Rust + hidapi) + Vue 3, запиненный на коммит `reverse`. |
+| Репо | Назначение |
+|------|------------|
+| **`ajazz-driver-electron`** | (этот) Прод Electron-обёртка. Собирается из запиненного снапшота (`artifact.lock`), без скрейпа. |
+| **`ajazz-driver-artifact`** | Трекер апстрима: скрейпит сайт (раз в 3 дня + вручную), сравнивает по пофайловым суммам, публикует релиз-снапшот, открывает сюда PR с бампом `artifact.lock`. |
+| **`ajazz-driver-reverse`** | Реверс-инжиниринг HID-драйвера (типизированный протокол + таблица моделей). |
+| **`ajazz-tauri`** | Автономный драйвер на Tauri (Rust + hidapi) + Vue 3, запиненный на коммит `ajazz-driver-reverse`. |
 
-## Как снапшот попадает в `main`
+## Как снапшот попадает в этот репо
 
 `artifact.lock` пинит конкретный релиз-снапшот, на котором собирается ветка:
 
@@ -102,9 +104,9 @@ npm run build          # package standalone .exe into dist/
 { "release_tag": "artifact-ггммдд-ччмм", "manifest_hash": "…" }
 ```
 
-Пайплайн `artifact` при изменении апстрима открывает авто-PR с бампом этого
-файла; мерж пересобирает драйвер ровно на этот снапшот. Пустой `release_tag` —
-CI берёт последний релиз `artifact-*`.
+Пайплайн `ajazz-driver-artifact` при изменении апстрима открывает сюда авто-PR с
+бампом этого файла; мерж пересобирает драйвер ровно на этот снапшот. Пустой
+`release_tag` — CI берёт последний релиз `artifact-*` из того репо.
 
 ## 🌟 Ключевые особенности
 - **Полный офлайн**: все JS, переводы и изображения раскладок отдаются с локальных относительных путей.
@@ -117,18 +119,18 @@ CI берёт последний релиз `artifact-*`.
 AK980 (`MAX`/`PRO`/`PRO 2.4G`/`V2 PRO`), AK820 (`AK820`/`AK820MAX`/`AK820 MAX
 Lightles`/`820PRO`), AK680 (`MAX`/`V2`), `AK870MC`, `ALUX75 PRO`, `AK029`,
 `AK039`, `MJ84+`, `QS87`, `CSOL Keyboard`. Полный список соответствует таблице
-моделей в ветке `reverse` (`models.json`, 42 записи).
+моделей в `ajazz-driver-reverse` (`models.json`, 42 записи).
 
 ## 🤖 Сборка (GitHub Actions)
-1. **Триггеры**: каждый push в `main` (включая мерж бампа `artifact.lock`) и ручной запуск. Периодическая проверка апстрима — в ветке `artifact`, не здесь.
+1. **Триггеры**: каждый push в `main` (включая мерж бампа `artifact.lock`), `pull_request` (проверка bump-PR) и ручной запуск. Периодическая проверка апстрима — в `ajazz-driver-artifact`, не здесь.
 2. **Сборка**: резолвит запиненный снапшот → качает релиз → распаковывает `app/` → `electron-packager`.
 3. **Результат**: ZIP с `AJAZZ Local Driver.exe` в релизе с тегом `ггммдд-ччмм`.
 
 ## 🚀 Локальный запуск
 
 Нужен **Node.js 18+**. Положите UI-снапшот в `./app` (скачайте `ajazz-ui-*.zip`
-из релиза `artifact-*` и распакуйте в `app/`, либо запустите `build_offline.py`
-из ветки `artifact`). Затем:
+из релиза `artifact-*` в `ajazz-driver-artifact` и распакуйте в `app/`, либо
+запустите `build_offline.py` из того репо). Затем:
 
 ```bash
 npm install

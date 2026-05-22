@@ -21,6 +21,8 @@ jobs:
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # the upstream-snapshot releases live in the artifact repo (public read)
+      ARTIFACT_REPO: xyzmean/ajazz-driver-artifact
 
     steps:
       - name: Checkout repository
@@ -32,21 +34,21 @@ jobs:
         run: |
           tag=$(python -c 'import json;print(json.load(open("artifact.lock")).get("release_tag",""))')
           if [ -z "$tag" ]; then
-            echo "artifact.lock has no release_tag; using latest artifact-* release"
-            tag=$(gh release list --limit 100 --json tagName \
+            echo "artifact.lock has no release_tag; using latest artifact-* release from $ARTIFACT_REPO"
+            tag=$(gh release list --repo "$ARTIFACT_REPO" --limit 100 --json tagName \
                   --jq '[.[] | select(.tagName | startswith("artifact-"))] | .[0].tagName')
           fi
           if [ -z "$tag" ] || [ "$tag" = "null" ]; then
-            echo "::error::No artifact-* release found. Run the artifact pipeline first."
+            echo "::error::No artifact-* release found in $ARTIFACT_REPO. Run the artifact pipeline first."
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Using artifact release: $tag"
+          echo "Using artifact release: $tag (from $ARTIFACT_REPO)"
 
       - name: Download UI snapshot from the artifact release
         shell: bash
         run: |
-          gh release download "${{ steps.pin.outputs.tag }}" --pattern '*.zip' --dir .
+          gh release download "${{ steps.pin.outputs.tag }}" --repo "$ARTIFACT_REPO" --pattern '*.zip' --dir .
           mkdir -p app
           unzip -q -o ajazz-ui-*.zip -d app
           test -f app/index.html || { echo "::error::snapshot missing index.html"; exit 1; }
