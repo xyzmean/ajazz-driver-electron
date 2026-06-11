@@ -48,9 +48,12 @@ jobs:
       - name: Download UI snapshot from the artifact release
         shell: bash
         run: |
-          gh release download "${{ steps.pin.outputs.tag }}" --repo "$ARTIFACT_REPO" --pattern '*.zip' --dir .
+          # The release carries two snapshots (DriveAll UI + Hub UI); this wrapper
+          # consumes only the DriveAll one. The hub zip is ajazz-ui-hub-*, which
+          # this pattern intentionally does not match.
+          gh release download "${{ steps.pin.outputs.tag }}" --repo "$ARTIFACT_REPO" --pattern 'ajazz-ui-artifact-*.zip' --dir .
           mkdir -p app
-          unzip -q -o ajazz-ui-*.zip -d app
+          for z in ajazz-ui-artifact-*.zip; do unzip -q -o "$z" -d app; done
           test -f app/index.html || { echo "::error::snapshot missing index.html"; exit 1; }
           echo "Unpacked $(find app -type f | wc -l) files into app/"
 
