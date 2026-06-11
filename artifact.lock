@@ -1,7 +1,6 @@
 {
-  "release_tag": "artifact-260522-1029",
-  "manifest_hash": "97655c604e90134cf47c15354a7d59afebef063847c1cdd59e906683be24653b",
-  "count": 74,
-  "updated": "2026-05-22T10:29:00Z",
-  "_note": "Pinned by the artifact pipeline via auto-PR. Empty release_tag means the build falls back to the latest artifact-* release."
+  "release_tag": "artifact-260604-0728",
+  "manifest_hash": "fe2424fd1cf7e21254011ef155aaafd8f8275eb8e817b15250e09dd882327a86",
+  "count": 82,
+  "updated": "2026-06-04T07:29:05Z"
 }
